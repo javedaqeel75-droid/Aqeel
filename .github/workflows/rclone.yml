@@ -1,0 +1,25 @@
+name: Rclone Transfer
+
+on:
+  workflow_dispatch:   # Manual run button milega
+
+jobs:
+  rclone-job:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v2
+
+      - name: Install Rclone
+        run: |
+          curl https://rclone.org/install.sh | sudo bash
+
+      - name: Setup Rclone Config
+        run: |
+          mkdir -p ~/.config/rclone
+          echo "${{ secrets.RCLONE_CONF }}" > ~/.config/rclone/rclone.conf
+
+      - name: Run Transfer
+        run: |
+          rclone copy mega: gdrive: --progress --drive-chunk-size 64M
